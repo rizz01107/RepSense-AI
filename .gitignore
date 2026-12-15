@@ -1,0 +1,9 @@
+# Virtual environments (never commit these)
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+node_modules/
+.DS_Store
