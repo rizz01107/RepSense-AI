@@ -16,7 +16,9 @@ def raw_angle(a, b, c):
     """Teen 2D points se angle at point b."""
     a, b, c = np.array(a, float), np.array(b, float), np.array(c, float)
     ba, bc = a - b, c - b
-    angle = np.degrees(np.arctan2(np.cross(ba, bc), np.dot(ba, bc)))
+    # Scalar 2D cross product: np.cross dropped 2D vectors in NumPy 2.0.
+    cross = ba[0] * bc[1] - ba[1] * bc[0]
+    angle = np.degrees(np.arctan2(cross, np.dot(ba, bc)))
     return abs(angle)
 
 
@@ -56,11 +58,12 @@ class AngleCalculator:
             A['left_knee'] = self.angle('left_knee', kp['left_hip'], kp['left_knee'], kp['left_ankle'])
         if has('right_hip') and has('right_knee') and has('right_ankle'):
             A['right_knee'] = self.angle('right_knee', kp['right_hip'], kp['right_knee'], kp['right_ankle'])
-        if A.get('left_knee') and A.get('right_knee'):
+        # 0 degrees is a valid angle, so test for None rather than truthiness.
+        if A.get('left_knee') is not None and A.get('right_knee') is not None:
             A['knee'] = (A['left_knee'] + A['right_knee']) / 2
-        elif A.get('left_knee'):
+        elif A.get('left_knee') is not None:
             A['knee'] = A['left_knee']
-        elif A.get('right_knee'):
+        elif A.get('right_knee') is not None:
             A['knee'] = A['right_knee']
 
         # Hip angles
@@ -68,7 +71,7 @@ class AngleCalculator:
             A['left_hip'] = self.angle('left_hip', kp['left_shoulder'], kp['left_hip'], kp['left_knee'])
         if has('right_shoulder') and has('right_hip') and has('right_knee'):
             A['right_hip'] = self.angle('right_hip', kp['right_shoulder'], kp['right_hip'], kp['right_knee'])
-        if A.get('left_hip') and A.get('right_hip'):
+        if A.get('left_hip') is not None and A.get('right_hip') is not None:
             A['hip'] = (A['left_hip'] + A['right_hip']) / 2
 
         # Elbow angles
@@ -76,7 +79,7 @@ class AngleCalculator:
             A['left_elbow'] = self.angle('left_elbow', kp['left_shoulder'], kp['left_elbow'], kp['left_wrist'])
         if has('right_shoulder') and has('right_elbow') and has('right_wrist'):
             A['right_elbow'] = self.angle('right_elbow', kp['right_shoulder'], kp['right_elbow'], kp['right_wrist'])
-        if A.get('left_elbow') and A.get('right_elbow'):
+        if A.get('left_elbow') is not None and A.get('right_elbow') is not None:
             A['elbow'] = (A['left_elbow'] + A['right_elbow']) / 2
 
         # Back angle — shoulder midpoint se hip midpoint
